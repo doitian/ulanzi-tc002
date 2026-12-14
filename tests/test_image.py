@@ -25,6 +25,8 @@ class ImageTests(unittest.TestCase):
         self.assertTrue(image_data_uri(PNG).startswith("data:image/png;base64,"))
         frame = image_frame(image_data_uri(GIF))
         self.assertEqual(frame["image"][0]["position"], [0, 0])
+        self.assertNotIn("duration", frame)
+        self.assertEqual(image_frame(image_data_uri(GIF), 5)["duration"], 5)
         self.assertEqual(parse_image(image_data_uri(GIF)), image_data_uri(GIF))
 
     def test_rejects_non_gif_png_and_bad_base64(self):
@@ -49,6 +51,7 @@ class ImageTests(unittest.TestCase):
         result = widget.update({"image": image_data_uri(png_bytes())})
         self.assertTrue(result["accepted"])
         self.assertEqual(device.post.call_args.args[1], "cat")
+        self.assertNotIn("duration", device.post.call_args.args[2])
         raw = base64.b64decode(result["image"].split(",", 1)[1])
         from PIL import Image
         self.assertEqual(Image.open(io.BytesIO(raw)).size, (52, 16))

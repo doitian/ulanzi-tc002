@@ -69,7 +69,7 @@ def build_mcp(registry):
         return app.snapshot()
 
     @mcp.tool()
-    def image_send(name: str, image: str, duration: float = 10) -> dict:
+    def image_send(name: str, image: str, duration: float | None = None) -> dict:
         """Send a GIF or PNG to an image app. Image is a data URI or base64 string. Empty image clears."""
         try:
             app = registry.get(name)
@@ -77,7 +77,10 @@ def build_mcp(registry):
             raise ValueError(f"Unknown app: {name}") from None
         if app.type != "image":
             raise ValueError(f"App {name} is not an image app")
-        return registry.update(name, {"image": image, "duration": duration})
+        payload = {"image": image}
+        if duration is not None:
+            payload["duration"] = duration
+        return registry.update(name, payload)
 
     @mcp.tool()
     def image_get(name: str) -> dict:

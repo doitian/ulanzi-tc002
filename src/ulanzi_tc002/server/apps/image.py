@@ -15,8 +15,10 @@ class ImageWidget:
         if not isinstance(payload, dict) or "image" not in payload:
             raise ValueError("Provide a JSON object with an 'image'")
         image = payload["image"]
-        duration = payload.get("duration", 10)
-        if isinstance(duration, bool) or not isinstance(duration, (int, float)) or duration <= 0:
+        duration = payload.get("duration")
+        if duration is not None and (
+            isinstance(duration, bool) or not isinstance(duration, (int, float)) or duration <= 0
+        ):
             raise ValueError("Duration must be positive")
         if not isinstance(image, str):
             raise ValueError("Image must be a data URI or base64 string")
@@ -54,9 +56,11 @@ class ImageApp(App):
         image = item.get("image")
         if not isinstance(image, str):
             return
-        duration = item.get("duration", 10)
-        if isinstance(duration, bool) or not isinstance(duration, (int, float)) or duration <= 0:
-            duration = 10
+        duration = item.get("duration")
+        if duration is not None and (
+            isinstance(duration, bool) or not isinstance(duration, (int, float)) or duration <= 0
+        ):
+            duration = None
         self._pending = {"image": image, "duration": duration}
 
     def start(self, create=False):
@@ -82,7 +86,8 @@ class ImageApp(App):
         state = self.widget.state
         if state is not None:
             data["image"] = state[0]
-            data["duration"] = state[1]
+            if state[1] is not None:
+                data["duration"] = state[1]
         return data
 
     def snapshot(self):

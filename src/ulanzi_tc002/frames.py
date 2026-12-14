@@ -80,10 +80,13 @@ def parse_image(value):
     return image_data_uri(data)
 
 
-def image_frame(image, duration=10):
-    if duration <= 0:
-        raise ValueError("Duration must be positive")
-    return {"duration": duration, "image": [{"data": parse_image(image), "position": [0, 0]}]}
+def image_frame(image, duration=None):
+    frame = {"image": [{"data": parse_image(image), "position": [0, 0]}]}
+    if duration is not None:
+        if duration <= 0:
+            raise ValueError("Duration must be positive")
+        frame["duration"] = duration
+    return frame
 
 
 def publish(device, app, frame):
